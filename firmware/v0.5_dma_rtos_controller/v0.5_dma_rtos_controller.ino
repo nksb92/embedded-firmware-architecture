@@ -14,7 +14,7 @@
 //
 // Build Settings (Arduino IDE):
 //   Board:            Raspberry Pi Pico
-//   Operating System: FreeRTOS SMP   <-- REQUIRED!
+  // Operating System: FreeRTOS SMP   <-- REQUIRED!
 // ============================================================================
 
 #ifndef __FREERTOS
@@ -26,6 +26,12 @@
 #include "app_controller.h"
 
 void setup() {
+  Serial.begin(115200);
+  uint32_t t0 = millis();
+  while (!Serial && (millis() - t0) < 1500u) {
+    delay(10);
+  }
+  Serial.println("[BOOT] v0.5 DMA+RTOS Controller (dynamic heap demo)");
   AppInit();
 }
 

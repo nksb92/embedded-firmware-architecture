@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <Adafruit_GFX.h>
 #include <FreeRTOS.h>
+#include <task.h>
 #include <string.h>
 
 // ============================================================================
@@ -29,10 +30,11 @@ static uint8_t    s_frame_packet[1 + SSD1306_FB_BYTES];
 static uint8_t    s_last_contrast = 0xCF;
 
 #if DRV_SSD1306_DYNAMIC_HEAP_DEMO
-static uint8_t s_prev_mode       = 0xFF;
-static int16_t s_prev_brightness = -1;
-static bool    s_prev_locked     = false;
-static String  s_ui_status_log;
+static uint8_t  s_prev_mode       = 0xFF;
+static int16_t  s_prev_brightness = -1;
+static bool     s_prev_locked     = false;
+static uint32_t s_audit_seq       = 0u;
+static String   s_ui_status_log;
 #endif
 
 static bool Ssd1306CmdSend(uint8_t cmd) {
@@ -135,12 +137,29 @@ void DrvSsd1306Render(uint8_t screen_mode, bool is_output_on, int16_t brightness
     s_prev_mode       = screen_mode;
     s_prev_brightness = brightness;
     s_prev_locked     = is_locked;
+    s_audit_seq++;
 
     s_ui_status_log += String("[") + String(HalTimeMsGet()) + String("] ") + bright_line + String("\n");
+
+    size_t free_heap = (size_t)rp2040.getFreeHeap();
+    Serial.printf("[MEM] AuditSeq=%lu | HeapFree=%uB | pvPortMalloc(%u)...\r\n",
+                  (unsigned long)s_audit_seq,
+                  (unsigned)free_heap,
+                  (unsigned)DRV_SSD1306_UI_AUDIT_CHUNK_LEN);
+    Serial.flush();
+
     char *ui_snapshot = (char *)pvPortMalloc(DRV_SSD1306_UI_AUDIT_CHUNK_LEN);
     if (ui_snapshot != NULL) {
       strncpy(ui_snapshot, bright_line.c_str(), DRV_SSD1306_UI_AUDIT_CHUNK_LEN - 1u);
       ui_snapshot[DRV_SSD1306_UI_AUDIT_CHUNK_LEN - 1u] = '\0';
+    } else {
+      Serial.printf("[FATAL] pvPortMalloc(%u) returned NULL (HeapFree=%uB) -> vApplicationMallocFailedHook() HALT!\r\n",
+                    (unsigned)DRV_SSD1306_UI_AUDIT_CHUNK_LEN,
+                    (unsigned)rp2040.getFreeHeap());
+      Serial.flush();
+      taskDISABLE_INTERRUPTS();
+      for (;;) {
+      }
     }
   }
 #endif
