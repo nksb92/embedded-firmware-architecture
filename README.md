@@ -13,6 +13,7 @@ Reference Embedded C firmware and Wokwi testbed evolving a monolithic RP2040 Sma
 | `firmware/v0.5a_cooperative_slicing_controller` | Part 4 (Act 1) | Cooperative 8-page SSD1306 slicing + non-blocking 50 Hz LEDs | `None` |
 | `firmware/v0.5b_baremetal_dma_pio_controller` | Part 4 (Act 2) | Bare-metal RP2040 I2C0 DMA (`DREQ_I2C0_TX`) + WS2812B PIO | `None` |
 | `firmware/v0.5_dma_rtos_controller` | Part 4 (Canonical) | FreeRTOS 3-task preemption + RP2040 I2C0 DMA + WS2812B PIO | `FreeRTOS SMP` |
+| `firmware/v0.6_static_memory_controller` | Part 5 | Static RAM (`.bss` FreeRTOS + zero-heap OLED), stack watermarks & cooperative RP2040 Watchdog | `FreeRTOS SMP` |
 
 ## Hardware Pinout (Raspberry Pi Pico / RP2040)
 
